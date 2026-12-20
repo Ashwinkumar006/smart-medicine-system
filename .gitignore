@@ -1,0 +1,18 @@
+# Secrets and local state — never commit
+.env
+.env.*
+!.env.example
+core/db.sqlite3
+core/var/
+core/staticfiles/
+**/__pycache__/
+*.pyc
+.DS_Store
+
+# Generated test results
+scripts/e2e_result.txt
+scripts/verify_result.txt
+
+# Large OCR assets (keep traineddata; drop zips/papers)
+OCR_Expiration_Date/Testing_Framework/*.zip
+OCR_Expiration_Date/Papers/

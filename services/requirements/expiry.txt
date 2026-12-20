@@ -1,0 +1,4 @@
+-r common.txt
+opencv-python-headless>=4.9
+Pillow>=10.0
+pytesseract>=0.3.10

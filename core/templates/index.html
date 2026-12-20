@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Medicine Storage, Quality Monitoring & Expiry Alerting</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <form id="login-form" class="login-card">
+      <h1>Smart Medicine System</h1>
+      <p class="muted">Storage · Quality Monitoring · Expiry Alerting</p>
+      <label>Username<input name="username" autocomplete="username" required /></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+      <button type="submit" class="primary">Login</button>
+      <div id="login-error" class="error"></div>
+      <p class="hint">Demo: admin/admin123 · manager/manager123 · viewer/viewer123</p>
+    </form>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <button id="menu-btn" class="icon-btn" aria-label="Menu">☰</button>
+      <div class="brand" id="brand-title">Smart Medicine System</div>
+      <div class="top-right">
+        <span id="offline-badge" class="badge offline hidden">Offline mode</span>
+        <span id="industry-badge" class="badge">Pharma</span>
+        <span id="role-badge" class="badge">role</span>
+        <button id="logout-btn" class="ghost-btn">Logout</button>
+      </div>
+    </header>
+    <div class="layout">
+      <nav id="sidebar" class="sidebar">
+        <button data-tab="dashboard" class="nav-btn active">Dashboard</button>
+        <button data-tab="consignments" class="nav-btn">Consignments</button>
+        <button data-tab="batches" class="nav-btn">Batches &amp; Storage</button>
+        <button data-tab="quality" class="nav-btn">Quality CV</button>
+        <button data-tab="livequality" class="nav-btn">Live Quality</button>
+        <button data-tab="expiry" class="nav-btn">Expiry OCR</button>
+        <button data-tab="liveexpiry" class="nav-btn">Live Expiry</button>
+        <button data-tab="temperature" class="nav-btn">Temperature</button>
+        <button data-tab="monitoring" class="nav-btn">Real-time Monitoring</button>
+        <button data-tab="alerts" class="nav-btn">Alerts</button>
+        <button data-tab="retrain" class="nav-btn">Retraining</button>
+        <button data-tab="reports" class="nav-btn">Reports</button>
+        <button data-tab="audit" class="nav-btn">Audit Log</button>
+        <button data-tab="industry" class="nav-btn">Industry Config</button>
+      </nav>
+      <main class="content">
+        <section id="tab-dashboard" class="tab active"></section>
+        <section id="tab-consignments" class="tab"></section>
+        <section id="tab-batches" class="tab"></section>
+        <section id="tab-quality" class="tab"></section>
+        <section id="tab-livequality" class="tab"></section>
+        <section id="tab-expiry" class="tab"></section>
+        <section id="tab-liveexpiry" class="tab"></section>
+        <section id="tab-temperature" class="tab"></section>
+        <section id="tab-monitoring" class="tab"></section>
+        <section id="tab-alerts" class="tab"></section>
+        <section id="tab-retrain" class="tab"></section>
+        <section id="tab-reports" class="tab"></section>
+        <section id="tab-audit" class="tab"></section>
+        <section id="tab-industry" class="tab"></section>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

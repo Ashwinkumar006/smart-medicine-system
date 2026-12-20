@@ -1,0 +1,6 @@
+-r common.txt
+opencv-python-headless>=4.9
+Pillow>=10.0
+# Optional YOLOv8 path (large; enable only if weights exist):
+# ultralytics==8.3.106
+# torch==2.8.0

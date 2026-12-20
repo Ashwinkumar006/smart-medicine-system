@@ -1,0 +1,82 @@
+services:
+  core:
+    build:
+      context: .
+      dockerfile: docker/core.Dockerfile
+    container_name: smartmed-core
+    env_file:
+      - .env
+    environment:
+      SERVICE_QUALITY_URL: http://services:8101
+      SERVICE_EXPIRY_URL: http://services:8102
+      SERVICE_TEMPERATURE_URL: http://services:8103
+      SERVICE_INVENTORY_URL: http://services:8104
+      SHARED_DIR: /app/core/var
+      OBSERVABILITY_ENABLED: ${OBSERVABILITY_ENABLED:-1}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://openobserve:5080/api/default}
+      OTEL_EXPORTER_OTLP_TIMEOUT_MS: ${OTEL_EXPORTER_OTLP_TIMEOUT_MS:-2000}
+      O2_ROOT_USER_EMAIL: ${O2_ROOT_USER_EMAIL:-admin@smartmed.local}
+      O2_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-change-me-o2-password}
+      APP_ENV: ${APP_ENV:-production}
+    ports:
+      - "8000:8000"
+    volumes:
+      - smartmed_shared:/app/core/var
+    depends_on:
+      - services
+    restart: unless-stopped
+
+  services:
+    build:
+      context: .
+      dockerfile: docker/services.Dockerfile
+    container_name: smartmed-services
+    env_file:
+      - .env
+    environment:
+      SHARED_DIR: /app/core/var
+      QUALITY_PORT: 8101
+      EXPIRY_PORT: 8102
+      TEMPERATURE_PORT: 8103
+      INVENTORY_PORT: 8104
+      OBSERVABILITY_ENABLED: ${OBSERVABILITY_ENABLED:-1}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://openobserve:5080/api/default}
+      OTEL_EXPORTER_OTLP_TIMEOUT_MS: ${OTEL_EXPORTER_OTLP_TIMEOUT_MS:-2000}
+      O2_ROOT_USER_EMAIL: ${O2_ROOT_USER_EMAIL:-admin@smartmed.local}
+      O2_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-change-me-o2-password}
+      APP_ENV: ${APP_ENV:-production}
+    ports:
+      - "8101:8101"
+      - "8102:8102"
+      - "8103:8103"
+      - "8104:8104"
+    volumes:
+      - smartmed_shared:/app/core/var
+    restart: unless-stopped
+
+  openobserve:
+    build:
+      context: .
+      dockerfile: docker/openobserve.Dockerfile
+    image: smartmed-openobserve:latest
+    container_name: smartmed-openobserve
+    environment:
+      ZO_ROOT_USER_EMAIL: ${O2_ROOT_USER_EMAIL:-admin@smartmed.local}
+      ZO_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-change-me-o2-password}
+      ZO_HTTP_PORT: 5080
+      ZO_COMPACT_DATA_RETENTION_DAYS: ${O2_RETENTION_DAYS:-30}
+    ports:
+      - "5080:5080"
+    volumes:
+      - openobserve_data:/data
+    healthcheck:
+      test: ["CMD", "/bin/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  smartmed_shared:
+  openobserve_data:
