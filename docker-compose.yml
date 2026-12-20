@@ -16,7 +16,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://openobserve:5080/api/default}
       OTEL_EXPORTER_OTLP_TIMEOUT_MS: ${OTEL_EXPORTER_OTLP_TIMEOUT_MS:-2000}
       O2_ROOT_USER_EMAIL: ${O2_ROOT_USER_EMAIL:-admin@smartmed.local}
-      O2_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-change-me-o2-password}
+      O2_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-ChangeMe-O2-Pass1!}
       APP_ENV: ${APP_ENV:-production}
     ports:
       - "8000:8000"
@@ -43,7 +43,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://openobserve:5080/api/default}
       OTEL_EXPORTER_OTLP_TIMEOUT_MS: ${OTEL_EXPORTER_OTLP_TIMEOUT_MS:-2000}
       O2_ROOT_USER_EMAIL: ${O2_ROOT_USER_EMAIL:-admin@smartmed.local}
-      O2_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-change-me-o2-password}
+      O2_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-ChangeMe-O2-Pass1!}
       APP_ENV: ${APP_ENV:-production}
     ports:
       - "8101:8101"
@@ -62,7 +62,7 @@ services:
     container_name: smartmed-openobserve
     environment:
       ZO_ROOT_USER_EMAIL: ${O2_ROOT_USER_EMAIL:-admin@smartmed.local}
-      ZO_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-change-me-o2-password}
+      ZO_ROOT_USER_PASSWORD: ${O2_ROOT_USER_PASSWORD:-ChangeMe-O2-Pass1!}
       ZO_HTTP_PORT: 5080
       ZO_COMPACT_DATA_RETENTION_DAYS: ${O2_RETENTION_DAYS:-30}
     ports:
