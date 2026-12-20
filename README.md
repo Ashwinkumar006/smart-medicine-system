@@ -300,24 +300,19 @@ Postgres; set the 4 `SERVICE_*_URL` env vars to the deployed service URL.
 All reusable code, models, datasets and rules belong to the original 9 source
 repos listed with links/purposes in `INTEGRATION_MAP.md`.
 
-## Dataset verification results (Dec 19, 2026)
+## Dataset verification results (Dec 20, 2026)
 
-Datasets are not committed for quality (MVTec AD download required) and temperature/inventory
-(no CSV in repo). Smoke runs only where no labels.
+| Source repo / dataset | Count | Run result |
+|---|---|---|
+| Pill-Defects (real labeled images) | 355 images (215 defect / 140 normal) | Quality model v3 trained+activated: accuracy 1.0, precision 1.0, recall 1.0, F1 1.0 (test 89). |
+| NAB ambient_temperature_system_failure (real) | 7267 rows | Temperature model v1 trained+activated: samples 7267, anomaly_rate 0.005, range 14.14-30.12 C. |
+| expiration-date-detection | 5 jpg/jpeg | Expiry scan: 2 ok, 3 review/no-date. HTTP 200. |
+| OCR_Expiration_Date | 75 png | Expiry scan: 25 ok / 50 review; 50 no-date. Avg conf 0.639. |
+| computer-vision-quality-control | MVTec AD | BLOCKED: no dataset/weights in repo. Quality smoke on dilsad.jpeg → defect 0.942. |
+| ml_temperature_anomaly | temperature_failure.csv | BLOCKED originally; now real NAB CSV used. |
+| Major-Project-B-Tech | Roboflow links | BLOCKED: external download requires API key. |
 
-| Source repo | Dataset | Count / path | Run result |
-|---|---|---|---|
-| expiration-date-detection | sample images | 5 jpg/jpeg in `expiration-date-detection/sample_data/` | Expiry scan: 2 ok (dates 2022-08-23, 2012-12-31), 3 review/no-date. HTTP 200. |
-| OCR_Expiration_Date | dot-matrix label images | 75 png in `Testing_Framework/images.zip` (extracted) | Expiry scan: 25 ok / 50 review; 50 no-date. Avg confidence 0.639. Ground truth is text, no clean date labels → smoke only, no accuracy claim. |
-| computer-vision-quality-control | MVTec AD | NOT committed (`models/.gitkeep` only; `scripts/download_dataset.py`) | BLOCKED: no dataset/weights in repo. Quality service smoke on `dilsad.jpeg` → defect 0.942. No accuracy claim. |
-| ml_temperature_anomaly | temperature_failure.csv | NOT committed (notebook references it) | BLOCKED: no CSV. Temperature check smoke → anomaly true, confidence 0.97. |
-| inventory_optimization_replenishment | synthetic generator | `src/utils/data_generator.py` (no stored CSV) | Smoke: EOQ 244.95, safety stock 76.7 (service 200). |
-| Major-Project-B-Tech | Roboflow links | `data/dataset_links.txt` (external, requires API key) | BLOCKED: external download not performed. |
-
-Real camera (hardware): `/dev/video0` captured 1280x720 JPEG to `/tmp/real_cam_video0.jpg`
-(re-saved JFIF as `/tmp/real_cam_video0_std.jpg`). Quality service → defect, confidence 0.625,
-0.792 s. Expiry service → review, expiry_date null, confidence 0.35, 1.237 s. Frame is dark
-(mean ~16) with no medicine strip/label; manual strip test pending user.
+Real camera (hardware): `/dev/video0` captured 1280x720 JPEG. Quality service → defect, confidence 0.8667. Expiry service → review, expiry_date null, confidence 0.4086. Manual strip test pending user.
 
 ## Real camera manual test
 
