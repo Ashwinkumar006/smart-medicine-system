@@ -45,6 +45,28 @@ per-repo purpose, reused code, datasets, weights, conflicts and credits.
   `{status, confidence, evidence_image, extracted_text, expiry_date, risk, source_repo}`.
 - Docker Compose for local server, `.env.example`, hosting steps below.
 
+## Clone and run (clean clone)
+
+```bash
+git clone https://github.com/Ashwinkumar006/smart-medicine-system.git
+cd smart-medicine-system
+cp .env.example .env
+# Edit .env: set DJANGO_SECRET_KEY, O2_ROOT_USER_PASSWORD, and any alert channels.
+docker compose up --build
+```
+
+Open http://localhost:8000. Logins: `admin/admin123` (Admin), `manager/manager123` (Store Manager), `viewer/viewer123` (Viewer).
+
+Ports: core/PWA 8000; quality 8101; expiry 8102; temperature 8103; inventory 8104; OpenObserve 5080.
+
+### .env setup for alert channels
+
+- Email/Outlook: set `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, `ALERT_EMAIL_TO`.
+- Slack: set `SLACK_WEBHOOK_URL` and optional `SLACK_CHANNEL`.
+- Discord: set `DISCORD_WEBHOOK_URL` and optional `DISCORD_CHANNEL`.
+- Linear: set `LINEAR_API_KEY`, `LINEAR_TEAM_ID`, `LINEAR_PROJECT_ID` for critical-alert issues.
+- Leave a channel blank to disable it. Alerts still create dashboard alerts and write logs.
+
 ## Run locally (without Docker)
 
 Prerequisite: Python 3.12, `tesseract-ocr` binary (for expiry OCR; e.g.
@@ -319,10 +341,65 @@ Real camera (hardware): `/dev/video0` captured 1280x720 JPEG. Quality service â†
 See `REAL_CAMERA_TEST.md` (status: manual test pending by user). Generated/fake feeds are
 labelled fake and are not real-camera verification.
 
+## Device usage
+
+Devices connect through the core API and the browser. The UI and API accept:
+
+- Built-in camera: use the browser camera on the Quality/Expiry upload screens. The
+  browser captures a frame and posts it to `/api/batches/{id}/quality-check/` or
+  `/api/batches/{id}/expiry-scan/`.
+- External USB camera: plug in the camera, then select it in the browser camera
+  picker (or use `ffmpeg -f v4l2 -i /dev/videoN` on Linux to capture a JPEG and
+  upload it). USB here means camera/scanner/probe devices.
+- CCTV via RTSP/IP stream URL: enter the RTSP or HTTP stream URL in the device
+  settings. The server pulls frames from the stream URL and runs quality/expiry
+  checks. CCTV means RTSP/IP stream, not a local webcam.
+- Bluetooth sensors: connect the sensor over Bluetooth to the host, then post
+  readings to `/api/sensors/reading/` (temperature, humidity, pressure, etc.).
+  Bluetooth here means sensors only.
+- USB devices: connect a USB camera, scanner, or probe, then upload captured
+  images or readings through the same endpoints.
+
+Sensor usage steps:
+
+1. Start core and services (`docker compose up --build`).
+2. Open http://localhost:8000 and log in as Store Manager or Admin.
+3. Go to the batch detail page and use Quality check or Expiry scan to upload an
+   image, or use the Sensors tab to submit a reading.
+4. For automated streams, set the device URL/token in the device settings and the
+   server polls the stream on the configured interval.
+5. View results in the dashboard and alerts.
+
+## Open-source repos and weights used per subsystem
+
+| Subsystem | Source repo | Reused code / weights |
+|---|---|---|
+| Quality CV | computer-vision-quality-control | Defect detection models, histogram+edge+grid features |
+| Quality CV | Major-Project-B-Tech | Roboflow pill-defect dataset links (external) |
+| Quality CV | Pill-Defects | Real labeled images used to train quality model v3 |
+| Expiry OCR/CV | expiration-date-detection | Expiry date detection models and sample images |
+| Expiry OCR/CV | OCR_Expiration_Date | Dot-matrix `.traineddata` models and test images |
+| Expiry OCR/CV | Automated-expiry-date-detection-system | Automated expiry flow and OCR helpers |
+| Temperature | ml_temperature_anomaly | IsolationForest/EllipticEnvelope/OneClassSVM logic |
+| Temperature | NAB (ambient_temperature_system_failure) | Real temperature series used to train model v1 |
+| Inventory | inventory_optimization_replenishment | EOQ, safety stock, reorder optimizer (imported) |
+| Storage/RBAC | pharmacentral_project | Django model and RBAC patterns |
+| Storage/RBAC | AI-Pharmacy-Management-System | FEFO, expiry, audit rules |
+| Core | LangGraph | Alert workflow graph |
+
+Trained weights are stored in `core/var/models/` (quality_model_*.joblib,
+temperature_model_*.joblib) and selected by the `active_*.joblib` link. Weights
+are not committed; they are created by the retraining loop or downloaded by
+`scripts/download_dataset.py`.
+
 ## Known limits
 
-- Hardware: only HTTP sensor readings are supported. Bluetooth/USB/on-device sensor transports
-  are not implemented (BLOCKED).
-- Push notifications (web push) are not implemented; alerts are in-app + email (logged).
-- VLA, conversational AI, memory, MCP plugins, BYOD import/export, BYOK are not implemented.
-- No git repository at project root; changes are uncommitted by design.
+- Hardware: only HTTP sensor readings and camera/image uploads are supported in
+  this build. Native Bluetooth/USB transport drivers are not implemented
+  (BLOCKED).
+- CCTV support means RTSP/IP stream URLs only; proprietary camera SDKs are not
+  supported.
+- Push notifications (web push) are not implemented; alerts are in-app + email.
+- VLA, conversational AI, memory, MCP plugins, BYOD import/export, BYOK are not
+  implemented.
+- MVTec AD and Roboflow datasets need external download/API keys; not committed.
